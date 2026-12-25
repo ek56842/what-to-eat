@@ -146,7 +146,7 @@ dialog::backdrop{background:#4a2a2088}
   <h3>想改食物清單</h3>
   <p>到 GitHub 打開「食物清單.txt」修改，一行一種食物，儲存後等幾分鐘再重新打開。</p>
   <div id="warn"></div>
-  <p style="margin-top:16px;font-size:13px;color:#80573f">版本 1.3</p>
+  <p style="margin-top:16px;font-size:13px;color:#80573f">版本 1.4</p>
 </div></dialog>
 
 <script>
@@ -194,7 +194,7 @@ async function loadFoods(){
 }
 let pendingFoods=null;
 /* core.woff2 已包含的食物用字；出現其他字才改用 more.woff2 */
-const CORE='三串丼乾仔仙便健價利加助包南厚可司吐味咖哩商地堡壽大夾套姆定小尼帕平康式御微意打抓披拉拋拌排日明東板果條歐水河油治法泡波海涼清港湯滷漢潤火炒炸烤焗焢煎煮燒燙片牛球瓜當盒籠米粉粥糕糰線美義羹肉腐腸腿臘自臭花茶草菜葉蔔蔥薩蘿蚵蛋豆豬貝貼超越辣速配酥醬鍋鐵關雞韓頌頭食飩飯飲餃餅餐餛饅骨鬆鮮鹹鹽麵麻';
+const CORE='三串丼乾仔仙便健價刀刈利削加助包南印厚可司吐味咖哩商喜四國圓地堡壽大天夾套姆子定小尼帕平年度康廣式御微意打抓披拉拋拌排擔日明東板果枝條歐歸水河油治法泡波泰海涼清港湯滷漢潤火炒炸烏烤焗焢煎煮燉燒燙燴片牛球瓜生當盒碗神籠米粉粥粿糕糰素綠線美義羹肉腐腳腸腿臘自臭花茶草菜葉蔔蔥薩藥蘿蚵蛋親豆豬貝貼超越辣速部配酥酸醬鍋鐵關隊雞韓韭頌頭食飩飯飲餃餅餐餛饅骨鬆魚魷鮮鴨鹹鹽麵麻龍';
 function applyFoods(text){
   const p=parseFoods(text);foods=p.out;warnings=p.warn;
   const names=Object.values(foods).flatMap(d=>[...d.平日,...d.假日]).map(f=>f.name).join('');
