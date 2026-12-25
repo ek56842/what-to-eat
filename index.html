@@ -41,29 +41,34 @@ h1{font-size:33px;font-weight:900;letter-spacing:1px;color:var(--cream);text-sha
 .key{height:61px;border-radius:16px;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 5px 0 var(--cream3),0 8px 8px #9a6a3a55;font-weight:800;font-size:15px;line-height:20px;transition:transform .09s,box-shadow .09s}
 .key svg{display:block;margin:0 auto 1px;width:27px;height:27px}
 .key .on{display:none}
-.key[aria-pressed=true]{transform:translateY(4px);background:var(--redp);color:var(--cream);box-shadow:inset 2px 3px 6px #7d1c1299,0 1px 0 var(--red3)}
+/* 選到的按鈕只換顏色，高度和同一排完全一樣 */
+.key[aria-pressed=true]{background:var(--redp);color:var(--cream);box-shadow:inset 2px 2px 3px #ffb49a88,0 5px 0 var(--red3),0 8px 8px #9a6a3a55}
 .key[aria-pressed=true] .on{display:block}.key[aria-pressed=true] .off{display:none}
 .bezel{margin-top:18px;height:168px;border-radius:26px;padding:11px;background:linear-gradient(155deg,#c4e4d5,var(--mint) 45%,var(--mint2));box-shadow:inset 2px 3px 4px #eafff5cc,inset -3px -4px 6px #4f8a7266,0 4px 8px #9a6a3a55}
 .window{position:relative;height:100%;border-radius:17px;overflow:hidden;background:linear-gradient(#b99a72,#f4e4c6 24%,#fffaf0 42%,#fffaf0 58%,#f4e4c6 76%,#b99a72)}
-.window:after{content:"";position:absolute;inset:0;border-radius:17px;box-shadow:inset 0 0 0 2px #4d7d6a88,inset 3px 7px 12px #4a2a2077,inset -2px -5px 9px #4a2a2044}
+/* 滾輪縮在框裡面，框的內緣不透明並蓋在字上面：手機裁切差一點點時，字也不會壓到外框 */
+.drum{position:absolute;inset:2px;border-radius:15px;overflow:hidden}
+.window:after{content:"";position:absolute;z-index:1;inset:0;border-radius:17px;box-shadow:inset 0 0 0 3px #6f8a75,inset 3px 7px 12px #4a2a2077,inset -2px -5px 9px #4a2a2044}
 .more .row,.more #result,.more #stats{font-family:Toy,ToyMore,"PingFang TC",sans-serif}
 .row{position:absolute;left:0;right:0;top:50%;height:64px;margin-top:-32px;line-height:64px;text-align:center;font-weight:900;white-space:nowrap;letter-spacing:1px;will-change:transform,opacity}
 .fast .row{color:#4a2a2066;text-shadow:0 -7px 0 #4a2a2033,0 7px 0 #4a2a2033,0 -14px 0 #4a2a201c,0 14px 0 #4a2a201c}
 .mark{position:absolute;z-index:2;top:50%;width:12px;height:22px;margin-top:-11px;background:var(--red)}
 .ml{left:0;clip-path:polygon(0 0,100% 50%,0 100%)}.mr{right:0;clip-path:polygon(100% 0,0 50%,100% 100%)}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 3px}
-.tog{position:relative;display:flex;width:148px;height:36px;border-radius:18px;background:#e4c99f;box-shadow:inset 2px 3px 5px #8d5e3077,0 1px 0 #fff}
-.tog:before{content:"";position:absolute;left:3px;top:3px;width:71px;height:30px;border-radius:15px;background:var(--key);box-shadow:inset 1px 2px 2px #fff,0 2px 4px #7d4c2388;transition:transform .18s cubic-bezier(.3,1.5,.6,1)}
-.tog.h:before{transform:translateX(71px)}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.tog{position:relative;display:flex;width:118px;padding:0 3px;height:36px;border-radius:18px;background:#e4c99f;box-shadow:inset 2px 3px 5px #8d5e3077,0 1px 0 #fff}
+.tog:before{content:"";position:absolute;left:3px;top:3px;width:56px;height:30px;border-radius:15px;background:var(--key);box-shadow:inset 1px 2px 2px #fff,0 2px 4px #7d4c2388;transition:transform .18s cubic-bezier(.3,1.5,.6,1)}
+.tog.h:before{transform:translateX(56px)}
+.tog.off:before{opacity:0}
 .tog button{position:relative;flex:1;font-weight:800;font-size:15px;color:#80573f;border-radius:18px}
 .tog button:after,.rd button:after{content:"";position:absolute;inset:-4px}
 .tog button[aria-pressed=true]{color:var(--ink)}
-.rd{display:flex;gap:10px}
+.rd{display:flex;gap:8px}
 .rd button{position:relative;width:36px;height:36px;border-radius:50%;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3),0 5px 6px #9a6a3a55;display:grid;place-items:center;font-weight:900;font-size:19px}
 .rd button:active{transform:translateY(2px)}
+#coin[aria-pressed=true]{background:var(--redp);color:var(--cream);box-shadow:inset 2px 2px 3px #ffb49a88,0 3px 0 var(--red3),0 5px 6px #9a6a3a55}
 #mute .x,#mute[aria-pressed=true] .w{display:none}#mute[aria-pressed=true] .x{display:inline}
-.slit{margin:19px 2px 0;height:15px;border-radius:8px;background:linear-gradient(#2f1811,#5a3528);box-shadow:0 2px 0 #fff,0 0 0 3px #e4c99f}
-.tray{margin:11px 2px 0;height:58px;padding:0 12px;border-radius:18px;background:#f0dbb7;box-shadow:inset 2px 3px 6px #a8733766,0 1px 0 #fff;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.35;color:#754c35}
+.slit{margin:19px 3px 0;height:15px;border-radius:8px;background:linear-gradient(#2f1811,#5a3528);box-shadow:0 2px 0 #fff,0 0 0 3px #e4c99f}
+.tray{margin:11px 0 0;height:58px;padding:0 12px;border-radius:18px;background:#f0dbb7;box-shadow:inset 2px 3px 6px #a8733766,0 1px 0 #fff;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.35;color:#754c35}
 .base{position:relative;z-index:1;margin:-26px 5px 0;height:66px;border-radius:0 0 26px 26px;background:linear-gradient(160deg,var(--red),var(--red2) 60%,#a62d1f);box-shadow:inset 3px 0 4px #ffb49a66,inset -4px -5px 7px #7d1c1288}
 .clip{position:absolute;z-index:4;left:12px;width:262px;top:445px;height:156px;overflow:hidden;pointer-events:none}
 .ticket{margin:0 15px;background:linear-gradient(#8f7354,#e9d9bb 7px,#fffdf6 18px);box-shadow:0 5px 9px #7a431f66;text-align:center;border-radius:0 0 9px 9px;transform:translateY(-110%);visibility:hidden}
@@ -84,24 +89,44 @@ h1{font-size:33px;font-weight:900;letter-spacing:1px;color:var(--cream);text-sha
 .ball:has(:focus-visible){outline:3px solid #2f6f59;outline-offset:3px}
 .idle .ball{animation:hint 2.6s 1.2s ease-in-out infinite}
 @keyframes hint{0%,70%,100%{margin-top:0}80%{margin-top:9px}90%{margin-top:-1px}}
-.busy .keys,.busy .tog{pointer-events:none}
+.busy .keys,.busy .tog,.busy #coin{pointer-events:none}
 .cf{position:absolute;z-index:9;pointer-events:none;border-radius:2px}
 dialog{position:fixed;inset:0;margin:auto;width:min(360px,calc(100vw - 32px));max-height:min(86vh,640px);padding:0;border:0;border-radius:30px;color:var(--ink);background:linear-gradient(155deg,#fffaf0,var(--cream));box-shadow:inset 3px 4px 5px #fff,0 14px 34px #4a2a2066;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 dialog::backdrop{background:#4a2a2088}
 .dlg{padding:22px 20px 24px;font-size:15px;line-height:1.65}
 .dlg h2{font-size:22px;font-weight:900;line-height:1.3;margin:0 48px 10px 0}
 .dlg h3{font-size:17px;font-weight:900;margin:18px 0 4px}
-.dlg .close{position:sticky;float:right;top:14px;width:44px;height:44px;border-radius:50%;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3),0 5px 6px #9a6a3a55;font-size:20px;font-weight:900;margin:-8px -4px 0 0}
+.dlg .close{position:sticky;float:right;top:14px;width:44px;height:44px;border-radius:50%;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3),0 5px 6px #9a6a3a55;font-size:20px;font-weight:900;margin:-8px 0 0;z-index:2}
 .big{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:14px;background:var(--redp);box-shadow:inset 2px 2px 3px #ffb49a88,0 3px 0 var(--red3);color:#fff8ea;font-weight:800;font-size:16px}
 .hap{display:flex;align-items:center;gap:14px}.hap input{flex:none;transform:scale(1.1);accent-color:#df4a36}
 #stats{margin-top:14px}
 #stats div{position:relative;display:flex;justify-content:space-between;padding:3px 10px;margin-top:4px;border-radius:8px;background:#f0dbb7;overflow:hidden;font-size:14px}
 #stats div i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
 #stats span{position:relative}
+/* 預算視窗：平常置中；手機鍵盤打開時由程式往上讓開 */
+#bud{transition:transform .2s ease-out}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 8px;margin-top:12px}
+.pre button,.big.alt{border-radius:14px;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 4px 0 var(--cream3),0 6px 7px #9a6a3a55;font-weight:800}
+.pre button{height:44px;font-size:15px}
+.pre button[aria-pressed=true]{background:var(--redp);color:var(--cream);box-shadow:inset 2px 2px 3px #ffb49a88,0 4px 0 var(--red3),0 6px 7px #9a6a3a55}
+.big.alt{color:var(--ink);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3)}
+.big:disabled{opacity:.45}
+.amt{display:flex;align-items:center;gap:8px;margin-top:18px}
+.amt label{flex:1;min-width:0;font-size:14px;color:#754c35}
+.amt input{display:block;width:100%;height:46px;margin-top:3px;padding:0 12px;border:0;border-radius:14px;background:#f0dbb7;box-shadow:inset 2px 3px 6px #a8733766,0 1px 0 #fff;font:inherit;font-size:19px;font-weight:900;color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+.amt input:focus-visible{outline-offset:0}
+.amt input::placeholder{color:#754c3599;font-size:15px;font-weight:700}
+.amt span{margin-top:26px}
+#budn{margin-top:12px;min-height:50px;text-align:center;display:grid;place-items:center}
+.two{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 離開 App 時，所有動畫停住 */
 .asleep *,.asleep *:before,.asleep *:after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.idle .ball,.bulbs i:after{animation:none!important}.win .ticket{transition:none}}
+/* 只有一種，不用拉 */
+.one .ball{animation:none!important}
+.one .tray{align-content:center}
+.tray a{color:#a93325;font-weight:900;padding:2px 24px 4px}
+@media(prefers-reduced-motion:reduce){.idle .ball,.bulbs i:after{animation:none!important}.win .ticket,#bud{transition:none}}
 </style>
 </head>
 <body>
@@ -115,10 +140,11 @@ dialog::backdrop{background:#4a2a2088}
     <div class="body">
       <div class="bulbs" id="bulbs" aria-hidden="true"></div>
       <div class="keys" id="keys" role="group" aria-label="選擇用餐時段"></div>
-      <div class="bezel"><div class="window" id="window" aria-hidden="true"><i class="mark ml"></i><i class="mark mr"></i></div></div>
+      <div class="bezel"><div class="window" id="window" aria-hidden="true"><div class="drum" id="drum"></div><i class="mark ml"></i><i class="mark mr"></i></div></div>
       <div class="ctl">
         <div class="tog" id="days" role="group" aria-label="平日或假日"><button type="button" data-day="平日">平日</button><button type="button" data-day="假日">假日</button></div>
         <div class="rd">
+          <button type="button" id="coin" aria-label="設定這餐預算" aria-pressed="false">$</button>
           <button type="button" id="mute" aria-label="靜音" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.500v-11L6 8Z" fill="currentColor"/><path class="w" d="M13 7.500c1.300 1.500 1.300 3.500 0 5M15.500 5c2.600 3 2.600 7 0 10"/><path class="x" d="m13.500 8 4 4m0-4-4 4"/></svg></button>
           <button type="button" id="help" aria-label="說明與機率檢查">?</button>
         </div>
@@ -132,11 +158,24 @@ dialog::backdrop{background:#4a2a2088}
   <div class="sr" id="live" role="status"></div>
 </main>
 
+<dialog id="bud" aria-labelledby="budt"><div class="dlg">
+  <button type="button" class="close" id="budx" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 16 16" style="display:block;margin:auto" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m2.500 2.500 11 11m0-11-11 11"/></svg></button>
+  <h2 id="budt">這餐預算</h2>
+  <p>一個人大約多少錢，可以不設。</p>
+  <div class="pre" id="pre" role="group" aria-label="常用金額"></div>
+  <div class="amt"><label>最低<input id="lo" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="可不填"></label><span>～</span><label>最高<input id="hi" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="可不填"></label></div>
+  <p id="budn" aria-live="polite"></p>
+  <div class="two"><button type="button" class="big alt" id="budoff">不設預算</button><button type="button" class="big" id="budok">用這個預算</button></div>
+</div></dialog>
+
 <dialog id="dlg" aria-labelledby="dlgt"><div class="dlg">
   <button type="button" class="close" id="close" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 16 16" style="display:block;margin:auto" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m2.500 2.500 11 11m0-11-11 11"/></svg></button>
   <h2 id="dlgt">怎麼玩</h2>
   <p>把右邊的紅球往下拉到底，或直接點一下，就會開始轉。</p>
   <p>時段和平日、假日會自動選好，也可以自己切換。假日會多一些價位較高的選擇。</p>
+  <h3>這餐預算（可以不設）</h3>
+  <p>想省一點或吃好一點，按「$」設定金額，就只會轉出這個價位吃得到的食物。設定後以預算為準；按「平日」或「假日」就會取消預算。重新打開 App 也會自動清掉。</p>
+  <p>價格是查到的大約價位，每家店不同。</p>
   <h3>機率檢查</h3>
   <p>每一種食物的機率都一樣。目前是<b id="poolinfo"></b></p>
   <button type="button" class="big" id="check">模擬抽抽看</button>
@@ -146,7 +185,7 @@ dialog::backdrop{background:#4a2a2088}
   <h3>想改食物清單</h3>
   <p>到 GitHub 打開「食物清單.txt」修改，一行一種食物，儲存後等幾分鐘再重新打開。</p>
   <div id="warn"></div>
-  <p style="margin-top:16px;font-size:13px;color:#80573f">版本 1.4</p>
+  <p style="margin-top:16px;font-size:13px;color:#80573f">版本 1.5</p>
 </div></dialog>
 
 <script>
@@ -159,31 +198,45 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const MEALS=['早餐','午餐','晚餐','宵夜'];
 let foods=null, warnings=[];
 function parseFoods(text){
-  const out={},warn=[];let list=null;
-  for(const m of MEALS)out[m]={平日:[],假日:[]};
+  const out={},warn=[],price=new Map();let list=null;
+  for(const m of MEALS)out[m]={平日:[],假日:[],預算:[]};
   text.split(/\r?\n/).forEach((raw,n)=>{
     const line=raw.normalize('NFC').replace(/[\s\u200b\ufeff]+/g,' ').trim();
     if(!line||/^[#＃]/.test(line))return;
     if(/^[【\[［]/.test(line)){
-      const meal=MEALS.find(m=>line.includes(m)),day=['平日','假日'].find(d=>line.includes(d));
+      const meal=MEALS.find(m=>line.includes(m)),day=['平日','假日','預算'].find(d=>line.includes(d));
       if(meal&&day)list=out[meal][day];
+      else if(line.includes('價格'))list=price;
       else{list=null;warn.push(`第 ${n+1} 行的標題「${line}」看不懂，下面的食物先略過`)}
       return;
     }
     if(!list){warn.push(`第 ${n+1} 行「${line}」不在任何時段裡，先略過`);return}
+    if(list===price){
+      const m=line.match(/^(.+?)[\s=＝:：]*(\d+)(?:\s*[-~～－–到]\s*(\d+))?\s*元?$/);
+      if(m){const a=+m[2],b=+(m[3]??m[2]);price.set(m[1].trim(),[Math.min(a,b),Math.max(a,b)])}
+      else warn.push(`第 ${n+1} 行的價格「${line}」看不懂，先略過`);
+      return;
+    }
     const [name,...q]=line.replace(/^[-・•*]\s*/,'').split(/[=＝]/).map(s=>s.trim());
     if(!name){warn.push(`第 ${n+1} 行沒有食物名稱，先略過`);return}
     list.push({name,q:q[0]||name});
   });
+  for(const m of MEALS)for(const d of Object.values(out[m]))for(const f of d)f.price=price.get(f.name);
   for(const m of MEALS)if(!out[m].平日.length)warn.push(`「${m}・平日」沒有任何食物`);
   return {out,warn};
 }
 /* 目前可以轉到的食物；同名只留一個，確保機率相同 */
 function pool(){
   if(!foods)return[];
-  const all=day==='假日'?[...foods[meal].平日,...foods[meal].假日]:foods[meal].平日;
-  return [...new Map([...all].reverse().map(f=>[f.name,f])).values()].reverse();
+  if(budget)return affordable(budget);
+  return unique(day==='假日'?[...foods[meal].平日,...foods[meal].假日]:foods[meal].平日);
 }
+const unique=all=>[...new Map([...all].reverse().map(f=>[f.name,f])).values()].reverse();
+const everything=()=>foods?unique([...foods[meal].平日,...foods[meal].假日,...foods[meal].預算]):[];
+/* 有設預算：這個時段全部的食物裡，留下在預算範圍內吃得到的，每一種機率一樣相同 */
+let budget=null;
+const affordable=({lo,hi})=>everything().filter(f=>f.price&&f.price[0]<=hi&&f.price[1]>=lo);
+const money=({lo,hi})=>hi===Infinity?`${lo.toLocaleString()} 元以上`:lo?`${lo.toLocaleString()}～${hi.toLocaleString()} 元`:`${hi.toLocaleString()} 元內`;
 async function loadFoods(){
   let text=null;
   try{const r=await fetch(encodeURI('食物清單.txt'),{cache:'no-cache'});if(r.ok)text=await r.text()}catch{}
@@ -194,10 +247,10 @@ async function loadFoods(){
 }
 let pendingFoods=null;
 /* core.woff2 已包含的食物用字；出現其他字才改用 more.woff2 */
-const CORE='三串丼乾仔仙便健價刀刈利削加助包南印厚可司吐味咖哩商喜四國圓地堡壽大天夾套姆子定小尼帕平年度康廣式御微意打抓披拉拋拌排擔日明東板果枝條歐歸水河油治法泡波泰海涼清港湯滷漢潤火炒炸烏烤焗焢煎煮燉燒燙燴片牛球瓜生當盒碗神籠米粉粥粿糕糰素綠線美義羹肉腐腳腸腿臘自臭花茶草菜葉蔔蔥薩藥蘿蚵蛋親豆豬貝貼超越辣速部配酥酸醬鍋鐵關隊雞韓韭頌頭食飩飯飲餃餅餐餛饅骨鬆魚魷鮮鴨鹹鹽麵麻龍';
+const CORE='三串丼乾仔仙便健價克刀切刈利到削加助包匯午南印厚古可台司吃合吐味咖哩商啡喜四國圓土地堡壽大天夾套姆子定小尼居屋川帕平年店度康廣廳式御微意打抓披拉拋拌拼捲排擔料日早明春東板果枝條椒榨歐歸母水江沙河油治法泡波泰活浙海涼清港湯滑滷漢漿潛潤濃火炒炸烏烤焗焢煎煮熱燉燒燙燴爐片牛班球理瓜生當疙瘩白百盒盤石碗神籠米粉粥粿糕糰素絲綠線羊美義羹肉腐腳腸腿臘自臭艇花茶草菜葉蒙蔔蔥薑薩藥蘿蚵蛋蝦親豆豬貝貼超越輕辣迪速部配酒酥酸醬鍋鐵關陽隊雞雪韓韭頌頭食飩飯飲飽餃餅餐餛館饅骨鬆魚魠魷鮮鰻鴨鹹鹽麵麻黑點龍';
 function applyFoods(text){
   const p=parseFoods(text);foods=p.out;warnings=p.warn;
-  const names=Object.values(foods).flatMap(d=>[...d.平日,...d.假日]).map(f=>f.name).join('');
+  const names=Object.values(foods).flatMap(d=>[...d.平日,...d.假日,...d.預算]).map(f=>f.name).join('');
   document.body.classList.toggle('more',[...names].some(c=>!CORE.includes(c)));
   $('warn').replaceChildren();
   if(warnings.length){
@@ -220,18 +273,27 @@ function mealAt(h){return h>=5&&h<10?'早餐':h>=10&&h<15?'午餐':h>=15&&h<21?'
 function autoSelect(){const d=new Date();meal=mealAt(d.getHours());day=[0,6].includes(d.getDay())?'假日':'平日';paint()}
 function paint(){
   for(const b of $('keys').children)b.setAttribute('aria-pressed',b.dataset.meal===meal);
-  for(const b of $('days').children)b.setAttribute('aria-pressed',b.dataset.day===day);
-  $('days').classList.toggle('h',day==='假日');
+  for(const b of $('days').children)b.setAttribute('aria-pressed',!budget&&b.dataset.day===day);
+  $('days').classList.toggle('h',day==='假日');$('days').classList.toggle('off',!!budget);
+  $('coin').setAttribute('aria-pressed',!!budget);
 }
 function choose(m,d){if(busy)return;meal=m;day=d;paint();ready();sound.key();buzz(8)}
+const mapUrl=f=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(f.q);
+const canSpin=()=>pool().length>1;
 /* 回到還沒轉的樣子 */
 function ready(){
   M.classList.remove('win');
-  const p=pool();
+  const p=pool();M.classList.toggle('one',p.length===1);
   if(!foods)return;
+  if(!p.length&&budget){reel.show(['','沒有符合的','']);$('tray').textContent=`${meal}沒有 ${money(budget)}的食物，請按「$」調整`;return}
   if(!p.length){reel.show(['','沒有食物','']);$('tray').textContent=`${meal}清單是空的，請到 GitHub 加入食物`;return}
+  if(p.length===1){                                  // 只有一種就不用轉，直接說是哪一種
+    const t=document.createElement('span'),a=document.createElement('a');
+    t.textContent=`${budget?'這個預算':'這個時段'}只有一種：${p[0].name}`;a.textContent='找附近店家';a.href=mapUrl(p[0]);a.target='_blank';a.rel='noopener';
+    reel.show(['',p[0].name,'']);$('tray').replaceChildren(t,a);$('live').textContent=t.textContent;return;
+  }
   reel.show([p[randomIndex(p.length)].name,'拉下拉桿',p[randomIndex(p.length)].name]);
-  $('tray').textContent=warnings.length?'結果會從這裡出來（清單有誤，請按 ?）':'結果會從這裡出來';
+  $('tray').textContent=budget?`預算 ${money(budget)}`:warnings.length?'結果會從這裡出來（清單有誤，請按 ?）':'結果會從這裡出來';
 }
 
 /* ───── 轉輪：像圓筒一樣，由上往下滾動 ───── */
@@ -252,11 +314,11 @@ const reel={
     });
   }
 };
-for(let k=0;k<3;k++){const r=document.createElement('div');r.className='row';$('window').prepend(r);reel.rows.unshift(r)}
+for(let k=0;k<3;k++){const r=document.createElement('div');r.className='row';$('drum').prepend(r);reel.rows.unshift(r)}
 
 function spin(){
   const p=pool();
-  if(busy||!p.length)return;
+  if(busy||p.length<2)return;
   busy=true;
   const winner=p[randomIndex(p.length)];             // 先公平抽出結果，轉輪再停到它
   const old=reel.strip[Math.round(reel.pos)],strip=[reel.strip[Math.round(reel.pos)-1]??'',old];
@@ -289,7 +351,7 @@ function spin(){
 }
 function land(w){
   $('result').textContent=w.name;$('result').style.fontSize=fit(w.name,31,205)+'px';
-  $('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(w.q);
+  $('map').href=mapUrl(w);
   $('tray').textContent='';$('live').textContent='這餐就吃'+w.name;
   M.classList.remove('spin');M.classList.add('win');
   sound.win();buzz([70,45,70,45,220]);
@@ -370,18 +432,18 @@ lever.addEventListener('pointermove',e=>{
   setPull(Math.max(0,Math.min(1,drag.from+dy/TRAVEL)));
   const notch=Math.floor(pull*ticks.NOTCHES);
   if(notch!==drag.notch){drag.notch=notch;if(pull<.98){ticks.want(2,4);sound.notch();buzz(18)}}
-  if(pull>=.98&&pool().length){drag.fired=true;setPull(1);ticks.want(8,10,600);fire(true)}   // 拉到底就開始轉，手指可以繼續按著
+  if(pull>=.98&&canSpin()){drag.fired=true;setPull(1);ticks.want(8,10,600);fire(true)}   // 拉到底就開始轉，手指可以繼續按著
 });
 function release(e){
   if(!drag)return;
   const {far,fired}=drag;drag=null;
   if(far<6)return;                                   // 只是點一下，交給 change 處理
   dragged=true;setTimeout(()=>dragged=false,350);
-  if(!fired&&e.type==='pointerup'&&pull>=ENOUGH)fire();else springBack();
+  if(!fired&&e.type==='pointerup'&&pull>=ENOUGH&&canSpin())fire();else springBack();
 }
 lever.addEventListener('pointerup',release);lever.addEventListener('pointercancel',release);
 lever.addEventListener('change',()=>{                 // 點一下，或用鍵盤空白鍵
-  if(dragged||drag&&drag.far>=6||busy||!pool().length)return;
+  if(dragged||drag&&drag.far>=6||busy||!canSpin())return;
   drag=null;M.classList.remove('idle');sound.unlock();busy=true;
   moveTo(1,170,u=>u*u,()=>{busy=false;fire()});
 });
@@ -431,8 +493,49 @@ for(const t of ['pointerup','click','keydown'])addEventListener(t,()=>sound.unlo
 function paintMute(){$('mute').setAttribute('aria-pressed',muted)}
 $('mute').addEventListener('click',()=>{muted=!muted;store.set('muted',muted?'1':'0');paintMute();if(muted)ac?.suspend().catch(()=>{});else{sound.unlock();sound.key()}});
 
+/* ───── 這餐預算（選填，只在這次打開時有效） ───── */
+const PRESET=[[0,100],[0,200],[0,300],[200,400],[400,700],[700,1000]];
+$('pre').innerHTML=PRESET.map(([a,b],i)=>`<button type="button" data-i="${i}">${a?`${a}～${b}`:`${b} 元內`}</button>`).join('');
+function readBudget(){
+  const v=id=>{const s=$(id).value.normalize('NFKC').replace(/\D/g,'');return s===''?null:+s},lo=v('lo'),hi=v('hi');
+  return lo===null&&hi===null?null:{lo:lo??0,hi:hi??Infinity};
+}
+function previewBudget(){
+  const b=readBudget();let ok=true,s='沒有填金額，會照平日或假日的清單轉。';
+  if(b&&b.lo>b.hi){ok=false;s='最低金額要比最高金額小。'}
+  else if(b){
+    const n=affordable(b).length,no=everything().filter(f=>!f.price).length;ok=n>0;
+    s=n?`${meal}會轉出 ${money(b)}的食物。`:`${meal}沒有這個價位的食物，請換個金額。`;
+    if(n===1)s=`${meal}這個價位只有一種：${affordable(b)[0].name}。`;
+    if(no)s+=`另有 ${no} 種沒標價格，不會出現。`;
+  }
+  $('budn').textContent=s;$('budok').disabled=!ok;
+  [...$('pre').children].forEach((e,i)=>e.setAttribute('aria-pressed',!!b&&b.lo===PRESET[i][0]&&b.hi===PRESET[i][1]));
+}
+function fillBudget(b){$('lo').value=b?.lo||'';$('hi').value=b&&b.hi!==Infinity?b.hi:'';previewBudget()}
+function setBudget(b){budget=b;$('bud').close();choose(meal,day)}
+$('coin').addEventListener('click',()=>{if(busy||!foods)return;fillBudget(budget);$('bud').showModal();$('bud').scrollTop=0});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [lo,hi]=PRESET[b.dataset.i];fillBudget({lo,hi});sound.key();buzz(8)});
+for(const id of ['lo','hi']){$(id).addEventListener('input',previewBudget);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!$('budok').disabled)$('budok').click()}})}
+$('budok').addEventListener('click',()=>setBudget(readBudget()));
+$('budoff').addEventListener('click',()=>setBudget(null));
+$('budx').addEventListener('click',()=>$('bud').close());
+$('bud').addEventListener('click',e=>{if(e.target===$('bud'))$('bud').close()});
+
+/* 鍵盤打開時，把預算視窗移到鍵盤上方看得到的範圍；鍵盤收起就回到正中間 */
+const vv=window.visualViewport;
+function dodge(){
+  const d=$('bud');if(!d.open)return;
+  const typing=vv.scale<1.01&&innerHeight-vv.height>120,top=(innerHeight-d.offsetHeight)/2;
+  const need=$('budn').getBoundingClientRect().bottom-d.getBoundingClientRect().top;   // 至少要看得到輸入框和下面的說明
+  const want=vv.offsetTop+Math.min(vv.height-need,Math.max(probe.getBoundingClientRect().top+8,(vv.height-d.offsetHeight)/2));
+  d.style.transform=typing?`translateY(${Math.round(want-top)}px)`:'';
+}
+if(vv)for(const t of ['resize','scroll'])vv.addEventListener(t,dodge);
+$('bud').addEventListener('close',()=>{$('bud').style.transform=''});
+
 /* ───── 說明與機率檢查 ───── */
-$('help').addEventListener('click',()=>{if(busy)return;const n=pool().length;$('poolinfo').textContent=n?`「${meal}・${day}」共 ${n} 種，每種都是 ${(100/n).toFixed(1)}%。`:'空的清單。';$('stats').replaceChildren();$('dlg').showModal();$('dlg').scrollTop=0});
+$('help').addEventListener('click',()=>{if(busy)return;const n=pool().length;$('poolinfo').textContent=n?`「${meal}・${budget?'預算 '+money(budget):day}」共 ${n} 種，每種都是 ${(100/n).toFixed(1)}%。`:'空的清單。';$('stats').replaceChildren();$('dlg').showModal();$('dlg').scrollTop=0});
 $('close').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('check').addEventListener('click',()=>{
@@ -456,7 +559,7 @@ const icon=(m,on)=>`<svg class="${on?'on':'off'}" viewBox="0 0 30 30" stroke-lin
 $('keys').innerHTML=MEALS.map(m=>`<button type="button" class="key" data-meal="${m}">${icon(m,false)}${icon(m,true)}${m}</button>`).join('');
 $('bulbs').innerHTML=Array.from({length:9},(_,i)=>`<i style="--i:${i}"></i>`).join('');
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.meal,day)});
-$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(meal,b.dataset.day)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!busy){budget=null;choose(meal,b.dataset.day)}});
 let scale=1;
 const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0) 0';document.body.append(probe);
 function layout(){
@@ -485,7 +588,8 @@ let away=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){away=Date.now();return}
   if(busy||!away||Date.now()-away<6e5)return;
-  if($('dlg').open)$('dlg').close();
+  for(const d of ['dlg','bud'])if($(d).open)$(d).close();
+  budget=null;
   M.classList.remove('win');M.classList.add('idle');autoSelect();ready();loadFoods();
 });
 paintMute();autoSelect();
