@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>這餐吃什麼？</title>
+<meta name="description" content="拉下拉桿，讓拉霸機幫你決定這餐要吃什麼。">
+<meta name="theme-color" content="#f6d8b3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="這餐吃什麼">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preload" href="fonts/core.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Toy;src:url(fonts/core.woff2) format("woff2");font-weight:700 900;font-display:swap}
+/* 只有清單新增了 core 沒有的字，才會下載這個較大的字體 */
+@font-face{font-family:ToyMore;src:url(fonts/more.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--cream:#fdf1da;--cream2:#f1dcb9;--cream3:#d9bb8e;--red:#df4a36;--red2:#c13727;--red3:#93261b;--mint:#a9d3c0;--mint2:#7db39d;--ink:#4a2a20;--key:linear-gradient(155deg,#fffaf0,#f6e4c5);--redp:linear-gradient(155deg,#e85a44,var(--red2))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
+body{position:fixed;inset:0;background:linear-gradient(#f6d8b3,#f0c99d);color:var(--ink);font-family:Toy,"PingFang TC","Noto Sans TC",system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #2f6f59;outline-offset:3px}
+/* 393 × 640 的舞台，由程式等比例縮放到剛好放滿畫面 */
+#stage{position:absolute;left:50%;top:50%;width:393px;height:640px;margin:-320px 0 0 -196.5px}
+.table{position:absolute;left:0;right:0;top:562px;height:78px;border-image:linear-gradient(#e6b684,#dda873 78px) fill 0/0/0 3000px 3000px 3000px}
+.shadow{position:absolute;left:46px;top:600px;width:301px;height:32px;border-radius:50%;background:radial-gradient(closest-side,#7a431f77,#7a431f00)}
+.m{position:absolute;left:53.5px;top:18px;width:286px;transform-origin:50% 100%}
+.head{position:relative;z-index:2;height:98px;margin:0 12px;border-radius:46px 46px 0 0;background:linear-gradient(160deg,#ee6a50,var(--red) 42%,var(--red2));box-shadow:inset 3px 4px 5px #ffb49a99,inset -4px -3px 7px #7d1c1266;display:grid;place-items:center;padding-top:4px}
+h1{font-size:33px;font-weight:900;letter-spacing:1px;color:var(--cream);text-shadow:0 2px 0 var(--red3),0 4px 5px #7d1c1277}
+.body{position:relative;z-index:3;margin-top:-10px;height:452px;border-radius:34px;background:linear-gradient(155deg,#fffaf0,var(--cream) 35%,var(--cream2));box-shadow:inset 3px 4px 5px #fff,inset -5px -7px 10px #c99d6688,0 -3px 7px #7d1c1240;padding:36px 18px 0}
+.bulbs{position:absolute;top:12px;left:26px;right:26px;display:flex;justify-content:space-between}
+.bulbs i{position:relative;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,#e3b873 70%);box-shadow:0 0 0 2px #dcbf93,inset -1px -1px 2px #a8733788}
+.bulbs i:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd36b 70%);box-shadow:0 0 0 2px #e9c48b,0 0 11px 4px #ffc64dcc;opacity:.12}
+.spin .bulbs i:after{animation:chase .54s linear infinite;animation-delay:calc(var(--i)*-.18s)}
+.win .bulbs i:after{opacity:1;animation:flash .26s 4 steps(1)}
+@keyframes chase{0%,30%{opacity:1}45%,90%{opacity:.1}100%{opacity:1}}
+@keyframes flash{0%{opacity:1}50%{opacity:.1}}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.key{height:61px;border-radius:16px;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 5px 0 var(--cream3),0 8px 8px #9a6a3a55;font-weight:800;font-size:15px;line-height:20px;transition:transform .09s,box-shadow .09s}
+.key svg{display:block;margin:0 auto 1px;width:27px;height:27px}
+.key .on{display:none}
+.key[aria-pressed=true]{transform:translateY(4px);background:var(--redp);color:var(--cream);box-shadow:inset 2px 3px 6px #7d1c1299,0 1px 0 var(--red3)}
+.key[aria-pressed=true] .on{display:block}.key[aria-pressed=true] .off{display:none}
+.bezel{margin-top:18px;height:168px;border-radius:26px;padding:11px;background:linear-gradient(155deg,#c4e4d5,var(--mint) 45%,var(--mint2));box-shadow:inset 2px 3px 4px #eafff5cc,inset -3px -4px 6px #4f8a7266,0 4px 8px #9a6a3a55}
+.window{position:relative;height:100%;border-radius:17px;overflow:hidden;background:linear-gradient(#b99a72,#f4e4c6 24%,#fffaf0 42%,#fffaf0 58%,#f4e4c6 76%,#b99a72)}
+.window:after{content:"";position:absolute;inset:0;border-radius:17px;box-shadow:inset 0 0 0 2px #4d7d6a88,inset 3px 7px 12px #4a2a2077,inset -2px -5px 9px #4a2a2044}
+.more .row,.more #result,.more #stats{font-family:Toy,ToyMore,"PingFang TC",sans-serif}
+.row{position:absolute;left:0;right:0;top:50%;height:64px;margin-top:-32px;line-height:64px;text-align:center;font-weight:900;white-space:nowrap;letter-spacing:1px;will-change:transform,opacity}
+.fast .row{color:#4a2a2066;text-shadow:0 -7px 0 #4a2a2033,0 7px 0 #4a2a2033,0 -14px 0 #4a2a201c,0 14px 0 #4a2a201c}
+.mark{position:absolute;z-index:2;top:50%;width:12px;height:22px;margin-top:-11px;background:var(--red)}
+.ml{left:0;clip-path:polygon(0 0,100% 50%,0 100%)}.mr{right:0;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 3px}
+.tog{position:relative;display:flex;width:148px;height:36px;border-radius:18px;background:#e4c99f;box-shadow:inset 2px 3px 5px #8d5e3077,0 1px 0 #fff}
+.tog:before{content:"";position:absolute;left:3px;top:3px;width:71px;height:30px;border-radius:15px;background:var(--key);box-shadow:inset 1px 2px 2px #fff,0 2px 4px #7d4c2388;transition:transform .18s cubic-bezier(.3,1.5,.6,1)}
+.tog.h:before{transform:translateX(71px)}
+.tog button{position:relative;flex:1;font-weight:800;font-size:15px;color:#80573f;border-radius:18px}
+.tog button:after,.rd button:after{content:"";position:absolute;inset:-4px}
+.tog button[aria-pressed=true]{color:var(--ink)}
+.rd{display:flex;gap:10px}
+.rd button{position:relative;width:36px;height:36px;border-radius:50%;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3),0 5px 6px #9a6a3a55;display:grid;place-items:center;font-weight:900;font-size:19px}
+.rd button:active{transform:translateY(2px)}
+#mute .x,#mute[aria-pressed=true] .w{display:none}#mute[aria-pressed=true] .x{display:inline}
+.slit{margin:19px 2px 0;height:15px;border-radius:8px;background:linear-gradient(#2f1811,#5a3528);box-shadow:0 2px 0 #fff,0 0 0 3px #e4c99f}
+.tray{margin:11px 2px 0;height:58px;padding:0 12px;border-radius:18px;background:#f0dbb7;box-shadow:inset 2px 3px 6px #a8733766,0 1px 0 #fff;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.35;color:#754c35}
+.base{position:relative;z-index:1;margin:-26px 5px 0;height:66px;border-radius:0 0 26px 26px;background:linear-gradient(160deg,var(--red),var(--red2) 60%,#a62d1f);box-shadow:inset 3px 0 4px #ffb49a66,inset -4px -5px 7px #7d1c1288}
+.clip{position:absolute;z-index:4;left:12px;width:262px;top:445px;height:156px;overflow:hidden;pointer-events:none}
+.ticket{margin:0 15px;background:linear-gradient(#8f7354,#e9d9bb 7px,#fffdf6 18px);box-shadow:0 5px 9px #7a431f66;text-align:center;border-radius:0 0 9px 9px;transform:translateY(-110%);visibility:hidden}
+.ticket small{display:block;font-size:13px;line-height:19px;color:#8a5a45;padding-top:14px}
+.ticket strong{display:block;font-size:31px;font-weight:900;line-height:40px;letter-spacing:1px;white-space:nowrap}
+.win .ticket{visibility:visible;transform:none;transition:transform .5s cubic-bezier(.2,1,.4,1);pointer-events:auto}
+.go{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px 14px 0;height:44px;border-radius:14px;background:var(--redp);box-shadow:inset 2px 2px 3px #ffb49a88,0 3px 0 var(--red3);color:#fff8ea;font-weight:800;font-size:16px;text-decoration:none}
+.go:active{transform:translateY(2px)}
+.ticket:after{content:"";display:block;height:12px}
+.mount{position:absolute;z-index:1;left:272px;top:232px;width:46px;height:128px;border-radius:0 20px 20px 0;background:linear-gradient(120deg,#f1dcb9,#e0c394);box-shadow:inset -3px -4px 6px #b0814c77,inset 0 3px 3px #fff9,3px 5px 8px #7a431f44}
+.mount:after{content:"";position:absolute;left:23px;top:19px;width:13px;height:90px;border-radius:7px;background:linear-gradient(90deg,#2f1811,#5a3528);box-shadow:1px 1px 0 #fff9}
+.arm{position:absolute;z-index:4;left:296px;top:182px;width:11px;height:120px;border-radius:6px;background:linear-gradient(90deg,#fffaf0,#ecd3a8 55%,#b98d58);transform-origin:50% 114px;pointer-events:none}
+.ball{position:absolute;z-index:5;left:277px;top:158px;width:49px;height:49px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffc3ae 0 5%,#ee6a50 22%,var(--red) 50%,var(--red2) 76%,var(--red3));box-shadow:4px 7px 10px #7a431f66}
+/* 真正的開關蓋在紅球上，iPhone 的輕震靠它產生，見程式裡的 ticks */
+/* 把超寬開關關在這個小框裡，避免撐出可滑動的空間，讓整台機器被推動 */
+#pad{position:absolute;left:-14px;top:-14px;width:77px;height:77px;overflow:hidden;overflow:clip;contain:strict;touch-action:none}
+#lever{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:grab;touch-action:none;margin:0;padding:0;border:0;-webkit-appearance:none;appearance:none}
+.ball:has(:focus-visible){outline:3px solid #2f6f59;outline-offset:3px}
+.idle .ball{animation:hint 2.6s 1.2s ease-in-out infinite}
+@keyframes hint{0%,70%,100%{margin-top:0}80%{margin-top:9px}90%{margin-top:-1px}}
+.busy .keys,.busy .tog{pointer-events:none}
+.cf{position:absolute;z-index:9;pointer-events:none;border-radius:2px}
+dialog{position:fixed;inset:0;margin:auto;width:min(360px,calc(100vw - 32px));max-height:min(86vh,640px);padding:0;border:0;border-radius:30px;color:var(--ink);background:linear-gradient(155deg,#fffaf0,var(--cream));box-shadow:inset 3px 4px 5px #fff,0 14px 34px #4a2a2066;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog::backdrop{background:#4a2a2088}
+.dlg{padding:22px 20px 24px;font-size:15px;line-height:1.65}
+.dlg h2{font-size:22px;font-weight:900;line-height:1.3;margin:0 48px 10px 0}
+.dlg h3{font-size:17px;font-weight:900;margin:18px 0 4px}
+.dlg .close{position:sticky;float:right;top:14px;width:44px;height:44px;border-radius:50%;background:var(--key);box-shadow:inset 2px 2px 3px #fff,0 3px 0 var(--cream3),0 5px 6px #9a6a3a55;font-size:20px;font-weight:900;margin:-8px -4px 0 0}
+.big{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:14px;background:var(--redp);box-shadow:inset 2px 2px 3px #ffb49a88,0 3px 0 var(--red3);color:#fff8ea;font-weight:800;font-size:16px}
+.hap{display:flex;align-items:center;gap:14px}.hap input{flex:none;transform:scale(1.1);accent-color:#df4a36}
+#stats{margin-top:14px}
+#stats div{position:relative;display:flex;justify-content:space-between;padding:3px 10px;margin-top:4px;border-radius:8px;background:#f0dbb7;overflow:hidden;font-size:14px}
+#stats div i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+#stats span{position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 離開 App 時，所有動畫停住 */
+.asleep *,.asleep *:before,.asleep *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.idle .ball,.bulbs i:after{animation:none!important}.win .ticket{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="table"></div><div class="shadow"></div>
+  <div class="m idle" id="machine">
+    <div class="mount"></div>
+    <div class="arm" id="arm"></div>
+    <div class="ball" id="ball"><div id="pad"><input id="lever" type="checkbox" switch aria-label="拉下拉桿，開始轉動"></div></div>
+    <div class="head"><h1>這餐吃什麼？</h1></div>
+    <div class="body">
+      <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+      <div class="keys" id="keys" role="group" aria-label="選擇用餐時段"></div>
+      <div class="bezel"><div class="window" id="window" aria-hidden="true"><i class="mark ml"></i><i class="mark mr"></i></div></div>
+      <div class="ctl">
+        <div class="tog" id="days" role="group" aria-label="平日或假日"><button type="button" data-day="平日">平日</button><button type="button" data-day="假日">假日</button></div>
+        <div class="rd">
+          <button type="button" id="mute" aria-label="靜音" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.500v-11L6 8Z" fill="currentColor"/><path class="w" d="M13 7.500c1.300 1.500 1.300 3.500 0 5M15.500 5c2.600 3 2.600 7 0 10"/><path class="x" d="m13.500 8 4 4m0-4-4 4"/></svg></button>
+          <button type="button" id="help" aria-label="說明與機率檢查">?</button>
+        </div>
+      </div>
+      <div class="slit"></div>
+      <div class="tray" id="tray">準備中…</div>
+    </div>
+    <div class="base"></div>
+    <div class="clip"><div class="ticket" id="ticket"><small>這餐就吃</small><strong id="result"></strong><a class="go" id="map" target="_blank" rel="noopener"><svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 5 8 11 8 11s8-6 8-11a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" fill="#fff8ea"/></svg>找附近店家</a></div></div>
+  </div>
+  <div class="sr" id="live" role="status"></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg">
+  <button type="button" class="close" id="close" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 16 16" style="display:block;margin:auto" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m2.500 2.500 11 11m0-11-11 11"/></svg></button>
+  <h2 id="dlgt">怎麼玩</h2>
+  <p>把右邊的紅球往下拉到底，或直接點一下，就會開始轉。</p>
+  <p>時段和平日、假日會自動選好，也可以自己切換。假日會多一些價位較高的選擇。</p>
+  <h3>機率檢查</h3>
+  <p>每一種食物的機率都一樣。目前是<b id="poolinfo"></b></p>
+  <button type="button" class="big" id="check">模擬抽抽看</button>
+  <div id="stats" aria-live="polite"></div>
+  <h3>輕震測試（iPhone）</h3>
+  <p class="hap"><label for="hap">按幾下右邊的開關，手指應該會感覺到輕輕一震。沒有的話，請到手機「設定 → 聲音與觸覺回饋」打開「系統觸覺回饋」。</label><input id="hap" type="checkbox" switch></p>
+  <h3>想改食物清單</h3>
+  <p>到 GitHub 打開「食物清單.txt」修改，一行一種食物，儲存後等幾分鐘再重新打開。</p>
+  <div id="warn"></div>
+  <p style="margin-top:16px;font-size:13px;color:#80573f">版本 1.3</p>
+</div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id), M=$('machine');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* ───── 食物清單 ───── */
+const MEALS=['早餐','午餐','晚餐','宵夜'];
+let foods=null, warnings=[];
+function parseFoods(text){
+  const out={},warn=[];let list=null;
+  for(const m of MEALS)out[m]={平日:[],假日:[]};
+  text.split(/\r?\n/).forEach((raw,n)=>{
+    const line=raw.normalize('NFC').replace(/[\s\u200b\ufeff]+/g,' ').trim();
+    if(!line||/^[#＃]/.test(line))return;
+    if(/^[【\[［]/.test(line)){
+      const meal=MEALS.find(m=>line.includes(m)),day=['平日','假日'].find(d=>line.includes(d));
+      if(meal&&day)list=out[meal][day];
+      else{list=null;warn.push(`第 ${n+1} 行的標題「${line}」看不懂，下面的食物先略過`)}
+      return;
+    }
+    if(!list){warn.push(`第 ${n+1} 行「${line}」不在任何時段裡，先略過`);return}
+    const [name,...q]=line.replace(/^[-・•*]\s*/,'').split(/[=＝]/).map(s=>s.trim());
+    if(!name){warn.push(`第 ${n+1} 行沒有食物名稱，先略過`);return}
+    list.push({name,q:q[0]||name});
+  });
+  for(const m of MEALS)if(!out[m].平日.length)warn.push(`「${m}・平日」沒有任何食物`);
+  return {out,warn};
+}
+/* 目前可以轉到的食物；同名只留一個，確保機率相同 */
+function pool(){
+  if(!foods)return[];
+  const all=day==='假日'?[...foods[meal].平日,...foods[meal].假日]:foods[meal].平日;
+  return [...new Map([...all].reverse().map(f=>[f.name,f])).values()].reverse();
+}
+async function loadFoods(){
+  let text=null;
+  try{const r=await fetch(encodeURI('食物清單.txt'),{cache:'no-cache'});if(r.ok)text=await r.text()}catch{}
+  if(text===null)text=store.get('foods');else store.set('foods',text);
+  if(text===null){if(!foods)$('tray').textContent='讀不到食物清單，請檢查網路後重新打開';return}
+  if(busy){pendingFoods=text;return}
+  applyFoods(text);
+}
+let pendingFoods=null;
+/* core.woff2 已包含的食物用字；出現其他字才改用 more.woff2 */
+const CORE='三串丼乾仔仙便健價利加助包南厚可司吐味咖哩商地堡壽大夾套姆定小尼帕平康式御微意打抓披拉拋拌排日明東板果條歐水河油治法泡波海涼清港湯滷漢潤火炒炸烤焗焢煎煮燒燙片牛球瓜當盒籠米粉粥糕糰線美義羹肉腐腸腿臘自臭花茶草菜葉蔔蔥薩蘿蚵蛋豆豬貝貼超越辣速配酥醬鍋鐵關雞韓頌頭食飩飯飲餃餅餐餛饅骨鬆鮮鹹鹽麵麻';
+function applyFoods(text){
+  const p=parseFoods(text);foods=p.out;warnings=p.warn;
+  const names=Object.values(foods).flatMap(d=>[...d.平日,...d.假日]).map(f=>f.name).join('');
+  document.body.classList.toggle('more',[...names].some(c=>!CORE.includes(c)));
+  $('warn').replaceChildren();
+  if(warnings.length){
+    const h=document.createElement('h3');h.textContent='清單裡有地方要檢查';$('warn').append(h);
+    for(const w of warnings.slice(0,8)){const e=document.createElement('p');e.textContent=w;$('warn').append(e)}
+  }
+  if(!M.classList.contains('win'))ready();
+}
+
+/* ───── 抽選：每一種機率完全相同 ───── */
+function randomIndex(n){
+  const limit=Math.floor(2**32/n)*n,b=new Uint32Array(1);
+  do crypto.getRandomValues(b);while(b[0]>=limit);   // 丟掉尾數，避免前面的食物多一點點機會
+  return b[0]%n;
+}
+
+/* ───── 時段與平日／假日 ───── */
+let meal,day,busy=false;
+function mealAt(h){return h>=5&&h<10?'早餐':h>=10&&h<15?'午餐':h>=15&&h<21?'晚餐':'宵夜'}
+function autoSelect(){const d=new Date();meal=mealAt(d.getHours());day=[0,6].includes(d.getDay())?'假日':'平日';paint()}
+function paint(){
+  for(const b of $('keys').children)b.setAttribute('aria-pressed',b.dataset.meal===meal);
+  for(const b of $('days').children)b.setAttribute('aria-pressed',b.dataset.day===day);
+  $('days').classList.toggle('h',day==='假日');
+}
+function choose(m,d){if(busy)return;meal=m;day=d;paint();ready();sound.key();buzz(8)}
+/* 回到還沒轉的樣子 */
+function ready(){
+  M.classList.remove('win');
+  const p=pool();
+  if(!foods)return;
+  if(!p.length){reel.show(['','沒有食物','']);$('tray').textContent=`${meal}清單是空的，請到 GitHub 加入食物`;return}
+  reel.show([p[randomIndex(p.length)].name,'拉下拉桿',p[randomIndex(p.length)].name]);
+  $('tray').textContent=warnings.length?'結果會從這裡出來（清單有誤，請按 ?）':'結果會從這裡出來';
+}
+
+/* ───── 轉輪：像圓筒一樣，由上往下滾動 ───── */
+const pen=document.createElement('canvas').getContext('2d');
+function fit(text,max,width){pen.font='900 100px Toy,"PingFang TC",sans-serif';return Math.min(max,Math.floor(100*width/(pen.measureText(text).width+text.length*3)))}
+const reel={
+  strip:[],pos:1,rows:[],
+  show(names){this.strip=names;this.sizes=names.map(n=>fit(n,44,188));this.pos=1;this.draw()},
+  draw(){
+    const c=Math.round(this.pos);
+    this.rows.forEach((el,k)=>{
+      const i=c+k-1,a=(i-this.pos)*.9,name=this.strip[i];
+      if(name===undefined||Math.abs(a)>1.5){el.style.opacity=0;return}
+      if(el.dataset.i!==String(i)||el.textContent!==name){el.dataset.i=i;el.textContent=name;el.style.fontSize=this.sizes[i]+'px'}
+      const s=Math.cos(a);
+      el.style.transform=`translateY(${(-Math.sin(a)*78).toFixed(2)}px) scale(${(.5+.5*s).toFixed(3)},${s.toFixed(3)})`;
+      el.style.opacity=Math.max(0,s*1.1-.1)**1.6;
+    });
+  }
+};
+for(let k=0;k<3;k++){const r=document.createElement('div');r.className='row';$('window').prepend(r);reel.rows.unshift(r)}
+
+function spin(){
+  const p=pool();
+  if(busy||!p.length)return;
+  busy=true;
+  const winner=p[randomIndex(p.length)];             // 先公平抽出結果，轉輪再停到它
+  const old=reel.strip[Math.round(reel.pos)],strip=[reel.strip[Math.round(reel.pos)-1]??'',old];
+  const turns=calm.matches?6:38;
+  while(strip.length<turns+3){                       // 中間滾過去的名稱只是畫面效果
+    if(strip.length===turns+1){strip.push(winner.name);continue}
+    let n;do n=p[randomIndex(p.length)].name;while(p.length>2&&(n===strip.at(-1)||(strip.length===turns||strip.length===turns+2)&&n===winner.name));
+    strip.push(n);
+  }
+  reel.show(strip);
+  M.classList.remove('idle','win');M.classList.add('spin','busy');
+  $('tray').textContent='轉動中…';$('live').textContent='轉動中';
+  const end=turns+1,dist=end-1,T=calm.matches?700:2750,back=300;
+  let t0=null,last=1,done=false;
+  function frame(now){
+    t0??=now;
+    const t=now-t0;let pos;
+    if(t<T){const u=t/T;pos=1+(dist+.13)*(1-(1-u)**3)}
+    else{const u=Math.min(1,(t-T)/back);pos=end+.13*Math.cos(u*Math.PI*1.5)*(1-u)}
+    const speed=t<T?3*dist*(1-t/T)**2/T*1000:0;      // 每秒滾過幾種
+    reel.pos=pos;reel.draw();
+    $('window').classList.toggle('fast',speed>13&&!calm.matches);
+    const k=Math.round(pos);
+    if(k!==last){last=k;if(t<T)sound.tick(speed)}
+    if(t>=T&&!done){done=true;land(winner)}
+    if(t<T+back)requestAnimationFrame(frame);
+    else{reel.pos=end;reel.draw();busy=false;M.classList.remove('busy');if(pendingFoods!==null){applyFoods(pendingFoods);pendingFoods=null}}
+  }
+  requestAnimationFrame(frame);
+}
+function land(w){
+  $('result').textContent=w.name;$('result').style.fontSize=fit(w.name,31,205)+'px';
+  $('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(w.q);
+  $('tray').textContent='';$('live').textContent='這餐就吃'+w.name;
+  M.classList.remove('spin');M.classList.add('win');
+  sound.win();buzz([70,45,70,45,220]);
+  if(calm.matches||document.hidden)return;
+  confetti();
+}
+function confetti(){
+  const colors=['#df4a36','#a9d3c0','#fffaf0','#ffd36b'];
+  for(let i=0;i<30;i++){
+    const e=document.createElement('i'),r=Math.random,side=i%2?1:-1,x=196+side*(40+r()*70),dx=side*(20+r()*90),up=-(40+r()*70),down=230+r()*220,s=6+r()*5;
+    e.className='cf';e.style.cssText=`left:${x}px;top:70px;width:${s}px;height:${s*(r()<.5?1:1.6)}px;background:${colors[i%4]}`;
+    $('stage').append(e);
+    e.animate([{transform:'none',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${dx*.6}px,${up}px) rotate(${r()*300}deg)`,opacity:1,offset:.25,easing:'cubic-bezier(.4,0,.8,.6)'},{opacity:1,offset:.75},{transform:`translate(${dx}px,${down}px) rotate(${r()*900}deg)`,opacity:0}],{duration:1300+r()*500}).onfinish=()=>e.remove();
+  }
+}
+
+/* ───── 拉桿 ───── */
+const TRAVEL=168,ENOUGH=.72;
+let pull=0,drag=null,dragged=false,anim=0;
+function setPull(v){
+  pull=v;const y=v*TRAVEL;
+  $('ball').style.transform=`translateY(${y}px)`;
+  $('arm').style.transform=`scaleY(${(114-y)/114})`;
+}
+function moveTo(to,ms,ease,then){
+  cancelAnimationFrame(anim);const from=pull;let t0=null;
+  anim=requestAnimationFrame(function f(now){t0??=now;const u=Math.min(1,(now-t0)/ms);setPull(from+(to-from)*ease(u));if(u<1)anim=requestAnimationFrame(f);else then?.()});
+}
+const springBack=()=>moveTo(0,260,u=>1-(1-u)**3);   // 直接滑回原位，不來回擺動
+function fire(held){sound.unlock();sound.pull();buzz(60);if(!held)springBack();spin()}
+const lever=$('lever');
+/* iPhone 輕震：網頁不能直接叫手機震動，但手指按著原生開關、滑過它的正中央時，系統會震一下。
+   所以拖拉桿時，把一個看不見的超寬開關墊在手指下，每拉過一格就左右挪一次，讓手指「滑過中央」。
+   按住約 0.2 秒後系統才開始偵測；太早的格子先記著，等可以震時補上。
+   作法參考 github.com/ilyassesalama/vibration（MIT）。 */
+const ticks={
+  W:4000,HOLD:230,GAP:26,NOTCHES:12,touch:null,
+  start(e){
+    if(busy||this.touch||e.targetTouches.length!==1)return;
+    clearTimeout(this.rest);lever.checked=false;
+    this.touch={id:e.changedTouches[0].identifier,t:performance.now(),side:0,due:0,last:0,until:Infinity};
+    this.place(e.changedTouches[0].clientX);
+  },
+  /* 每一下的力道是 iPhone 固定的，所以用「密集連震」讓手感變強；ms 是過期時間，避免遲到的震動 */
+  want(n,max,ms=Infinity){const t=this.touch;if(t){t.due=Math.min(max,t.due+n);t.until=performance.now()+ms}},
+  move(e){
+    const t=this.touch,f=t&&[...e.changedTouches].find(x=>x.identifier===t.id);if(!f)return;
+    const now=performance.now();
+    if(now>t.until)t.due=0;
+    if(t.due&&now-t.t>=this.HOLD&&now-t.last>=this.GAP){t.due--;t.side^=1;t.last=now}
+    this.place(f.clientX);
+  },
+  place(x){
+    const left=(x-$('pad').getBoundingClientRect().left)/scale-this.W*(this.touch.side?.75:.25);
+    lever.style.cssText=`left:${left}px;width:${this.W}px`;
+    void lever.offsetWidth;                          // 系統在這次觸控結束前就會讀取位置
+  },
+  end(e){
+    if(!this.touch)return;
+    /* 先由程式撥一次開關讓系統停止追蹤，放手就會被當成「點一下」，再多震一下 */
+    if(e.type==='touchend'&&performance.now()-this.touch.t>=200)lever.checked=!lever.checked;
+    this.touch=null;this.rest=setTimeout(()=>{lever.style.cssText='';lever.checked=false;lever.blur()},60);
+  }
+};
+lever.addEventListener('touchstart',e=>ticks.start(e),{passive:true});
+lever.addEventListener('touchmove',e=>ticks.move(e),{passive:true});
+for(const t of ['touchend','touchcancel'])lever.addEventListener(t,e=>ticks.end(e),{passive:true});
+lever.addEventListener('pointerdown',e=>{
+  if(busy||!e.isPrimary)return;
+  cancelAnimationFrame(anim);M.classList.remove('idle');
+  drag={y:e.clientY,x:e.clientX,from:pull,far:0,fired:false,notch:0};dragged=false;
+  try{lever.setPointerCapture(e.pointerId)}catch{}
+});
+lever.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dy=(e.clientY-drag.y)/scale;drag.far=Math.max(drag.far,Math.hypot(dy,(e.clientX-drag.x)/scale));
+  if(drag.far<6||drag.fired)return;
+  setPull(Math.max(0,Math.min(1,drag.from+dy/TRAVEL)));
+  const notch=Math.floor(pull*ticks.NOTCHES);
+  if(notch!==drag.notch){drag.notch=notch;if(pull<.98){ticks.want(2,4);sound.notch();buzz(18)}}
+  if(pull>=.98&&pool().length){drag.fired=true;setPull(1);ticks.want(8,10,600);fire(true)}   // 拉到底就開始轉，手指可以繼續按著
+});
+function release(e){
+  if(!drag)return;
+  const {far,fired}=drag;drag=null;
+  if(far<6)return;                                   // 只是點一下，交給 change 處理
+  dragged=true;setTimeout(()=>dragged=false,350);
+  if(!fired&&e.type==='pointerup'&&pull>=ENOUGH)fire();else springBack();
+}
+lever.addEventListener('pointerup',release);lever.addEventListener('pointercancel',release);
+lever.addEventListener('change',()=>{                 // 點一下，或用鍵盤空白鍵
+  if(dragged||drag&&drag.far>=6||busy||!pool().length)return;
+  drag=null;M.classList.remove('idle');sound.unlock();busy=true;
+  moveTo(1,170,u=>u*u,()=>{busy=false;fire()});
+});
+lever.addEventListener('keydown',e=>{if(e.key==='Enter')lever.click()});
+
+/* ───── 音效：全部即時合成，不用下載 ───── */
+let asleep=false,muted=store.get('muted')==='1',ac=null,out,noise;
+function buzz(p){try{navigator.vibrate?.(p)}catch{}}
+const sound={
+  unlock(){
+    if(muted||document.hidden)return;
+    asleep=false;
+    try{
+      if(!ac){
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        out=ac.createDynamicsCompressor();out.connect(ac.destination);
+        noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      }
+      if(ac.state!=='running')ac.resume().catch(()=>{});
+    }catch{ac=null}
+  },
+  tone(f0,f1,at,len,vol,type='sine'){
+    const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g).connect(out);o.start(t);o.stop(t+len+.02);
+  },
+  click(freq,at,len,vol){
+    const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=1.4;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+len);
+  },
+  on(){return !muted&&ac&&!asleep},
+  key(){if(!this.on())return;this.click(2600,0,.03,.5);this.tone(420,240,0,.05,.2,'triangle')},
+  notch(){if(!this.on())return;this.click(3200,0,.018,.3)},
+  pull(){if(!this.on())return;this.click(1500,0,.06,1);this.thump(0,.8);this.click(2900,.09,.05,.8);this.tone(340,150,.09,.09,.4,'triangle')},
+  thump(at,vol){this.tone(190,105,at,.26,vol);this.tone(380,150,at,.1,vol*.5,'triangle')},
+  tick(speed){if(!this.on())return;const s=Math.min(1,speed/40);this.tone(620+s*260,330+s*120,0,.055,.34-s*.16,'triangle');this.click(2200,0,.018,.4-s*.2)},
+  win(){if(!this.on())return;
+    this.click(1300,0,.05,.8);this.thump(0,1);this.thump(.13,.8);
+    [[1047,.03],[1319,.17],[1175,.31],[1568,.45]].forEach(([f,at],i)=>{const l=i===3?1.1:.5;this.tone(f,f*.999,at,l,.34);this.tone(f*2.76,f*2.75,at,l*.4,.1);this.tone(f*2,f*1.999,at,l*.6,.1)});
+  }
+};
+/* iPhone 要在手指放開的瞬間才准許出聲 */
+for(const t of ['pointerup','click','keydown'])addEventListener(t,()=>sound.unlock(),{capture:true,passive:true});
+function paintMute(){$('mute').setAttribute('aria-pressed',muted)}
+$('mute').addEventListener('click',()=>{muted=!muted;store.set('muted',muted?'1':'0');paintMute();if(muted)ac?.suspend().catch(()=>{});else{sound.unlock();sound.key()}});
+
+/* ───── 說明與機率檢查 ───── */
+$('help').addEventListener('click',()=>{if(busy)return;const n=pool().length;$('poolinfo').textContent=n?`「${meal}・${day}」共 ${n} 種，每種都是 ${(100/n).toFixed(1)}%。`:'空的清單。';$('stats').replaceChildren();$('dlg').showModal();$('dlg').scrollTop=0});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('check').addEventListener('click',()=>{
+  const p=pool(),n=p.length;if(!n)return;
+  const c=Array(n).fill(0),total=n*1000;
+  for(let i=0;i<total;i++)c[randomIndex(n)]++;       // 和真正轉動用同一個抽選方法
+  const max=Math.max(...c),note=document.createElement('p');
+  note.textContent=`抽了 ${total.toLocaleString()} 次，平均每種 1,000 次。最少 ${Math.min(...c).toLocaleString()} 次，最多 ${max.toLocaleString()} 次。有一點高低是正常的，再按一次，高低會換成別的食物。`;
+  $('stats').replaceChildren(note,...p.map((f,i)=>{
+    const d=document.createElement('div'),b=document.createElement('i'),a=document.createElement('span'),v=document.createElement('span');
+    b.style.width=c[i]/max*100+'%';a.textContent=f.name;v.textContent=c[i].toLocaleString();d.append(b,a,v);return d}));
+});
+
+/* ───── 畫面 ───── */
+const ICON={
+早餐:'<path d="M5 15c-1-6 5-8 9-9 5-2 11 1 11 6 0 3 2 4 1 8-1 5-7 5-11 5S6 22 5 15Z" W/><circle cx="15" cy="15" r="5" A/>',
+午餐:'<path d="M15 4c3 0 4 2 6 6l5 9c2 4 0 7-4 7H8c-4 0-6-3-4-7l5-9c2-4 3-6 6-6Z" W/><rect x="10.500" y="17" width="9" height="9" rx="1.500" A/>',
+晚餐:'<path d="M6 14c0-5 4-8 9-8s9 3 9 8Z" W/><path d="M3 14h24c0 6-4 9-7 10v2H10v-2c-3-1-7-4-7-10Z" A/>',
+宵夜:'<rect x="13.800" y="1" width="2.400" height="28" rx="1.200" A/><path d="m15 2.500 7.500 8.500h-15Z" W/><circle cx="15" cy="15.500" r="5" A/><rect x="8.500" y="20" width="13" height="6.500" rx="2" W/>'};
+const icon=(m,on)=>`<svg class="${on?'on':'off'}" viewBox="0 0 30 30" stroke-linejoin="round" aria-hidden="true">${ICON[m].replaceAll(' W',on?' fill="#fdf1da"':' fill="#fffdf8" stroke="#4a2a20" stroke-width="1.800"').replaceAll(' A',on?' fill="#ffc9a8"':' fill="#df4a36"')}</svg>`;
+$('keys').innerHTML=MEALS.map(m=>`<button type="button" class="key" data-meal="${m}">${icon(m,false)}${icon(m,true)}${m}</button>`).join('');
+$('bulbs').innerHTML=Array.from({length:9},(_,i)=>`<i style="--i:${i}"></i>`).join('');
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.meal,day)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(meal,b.dataset.day)});
+let scale=1;
+const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0) 0';document.body.append(probe);
+function layout(){
+  const r=probe.getBoundingClientRect();
+  scale=Math.min(r.width/393,r.height/640,1.35);
+  $('stage').style.transform=`translateY(${r.top+r.height/2-innerHeight/2}px) scale(${scale})`;
+}
+addEventListener('resize',layout);layout();
+/* 保險：任何原因讓畫面被捲動，立刻歸位 */
+document.addEventListener('scroll',e=>{const t=e.target===document?document.scrollingElement:e.target;if(t.contains(M)&&(t.scrollLeft||t.scrollTop)){t.scrollLeft=0;t.scrollTop=0}},{capture:true,passive:true});
+
+/* 滑掉、切到其他 App、鎖定螢幕或關閉時：關掉音效、動畫和震動，不在背景耗電。
+   音效會在回來後第一次點畫面時再打開；轉輪由瀏覽器自動暫停，回來時直接顯示結果。 */
+function sleep(){
+  asleep=true;ac?.suspend().catch(()=>{});
+  try{navigator.vibrate?.(0)}catch{}
+  for(const e of document.querySelectorAll('.cf'))e.remove();
+  document.body.classList.add('asleep');
+}
+function wake(){document.body.classList.remove('asleep')}
+document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake());
+addEventListener('pagehide',sleep);addEventListener('pageshow',wake);
+
+/* 從主畫面重新回來時，隔超過 10 分鐘就重新判斷時段、更新清單 */
+let away=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();return}
+  if(busy||!away||Date.now()-away<6e5)return;
+  if($('dlg').open)$('dlg').close();
+  M.classList.remove('win');M.classList.add('idle');autoSelect();ready();loadFoods();
+});
+paintMute();autoSelect();
+reel.show(['','','']);
+Promise.race([document.fonts?.load('900 44px Toy','這餐吃什麼'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(loadFoods);
+}
+</script>
+</body>
+</html>

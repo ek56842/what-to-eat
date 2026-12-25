@@ -1,0 +1,50 @@
+# ───── 排除清單：以下檔案不會被存檔，也不會上傳 ─────
+
+# 金鑰、密碼、登入憑證
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.ovpn
+id_rsa*
+id_ed25519*
+.ssh/
+.aws/
+.gnupg/
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+credentials*
+secret*
+secrets/
+*service-account*.json
+*serviceAccount*.json
+client_secret*.json
+token*.json
+*金鑰*
+*密碼*
+*機密*
+.claude/settings.local.json
+
+# 電腦自動產生的檔案
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# 可以重新產生或下載的檔案
+node_modules/
+__pycache__/
+工具/暫存/
